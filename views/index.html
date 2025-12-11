@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Exercise Tracker</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500">
+</head>
+<body>
+    <div class="container">
+        <h1>Exercise Tracker</h1>
+        <p>FreeCodeCamp Back End Development and APIs Project</p>
+        
+        <div class="endpoints">
+            <div class="endpoint-card">
+                <h3>Create a New User</h3>
+                <p><code>POST /api/users</code></p>
+                <form id="create-user-form">
+                    <input type="text" id="username" placeholder="Username" required>
+                    <button type="submit">Create User</button>
+                </form>
+                <div class="result" id="user-result"></div>
+            </div>
+            
+            <div class="endpoint-card">
+                <h3>Add Exercise</h3>
+                <p><code>POST /api/users/:_id/exercises</code></p>
+                <form id="add-exercise-form">
+                    <input type="text" id="userId" placeholder="User ID" required>
+                    <input type="text" id="description" placeholder="Description" required>
+                    <input type="number" id="duration" placeholder="Duration (minutes)" required>
+                    <input type="date" id="date" placeholder="Date (optional)">
+                    <button type="submit">Add Exercise</button>
+                </form>
+                <div class="result" id="exercise-result"></div>
+            </div>
+            
+            <div class="endpoint-card">
+                <h3>Get User's Exercise Log</h3>
+                <p><code>GET /api/users/:_id/logs</code></p>
+                <form id="get-log-form">
+                    <input type="text" id="logUserId" placeholder="User ID" required>
+                    <div class="filter-options">
+                        <input type="date" id="fromDate" placeholder="From (optional)">
+                        <input type="date" id="toDate" placeholder="To (optional)">
+                        <input type="number" id="limit" placeholder="Limit (optional)" min="1">
+                    </div>
+                    <button type="submit">Get Log</button>
+                </form>
+                <div class="result" id="log-result"></div>
+            </div>
+        </div>
+        
+        <div class="instructions">
+            <h3>API Endpoints:</h3>
+            <ol>
+                <li><strong>POST /api/users</strong> - Create new user</li>
+                <li><strong>GET /api/users</strong> - Get all users</li>
+                <li><strong>POST /api/users/:_id/exercises</strong> - Add exercise</li>
+                <li><strong>GET /api/users/:_id/logs</strong> - Get exercise log</li>
+            </ol>
+            
+            <h3>Expected Responses:</h3>
+            <pre><code>User: { "username": "test", "_id": "1" }
+Exercise: { "username": "test", "description": "run", "duration": 30, "date": "Mon Jan 01 1990", "_id": "1" }
+Log: { "username": "test", "count": 1, "_id": "1", "log": [{ "description": "run", "duration": 30, "date": "Mon Jan 01 1990" }] }</code></pre>
+        </div>
+        
+        <div class="footer">
+            <p>By <a href="https://www.freecodecamp.org/">freeCodeCamp</a></p>
+        </div>
+    </div>
+    
+    <script>
+        // JavaScript para manejar formularios
+        document.getElementById('create-user-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const username = document.getElementById('username').value;
+            
+            try {
+                const response = await fetch('/api/users', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username })
+                });
+                const result = await response.json();
+                document.getElementById('user-result').innerHTML = 
+                    `<pre>${JSON.stringify(result, null, 2)}</pre>`;
+            } catch (error) {
+                document.getElementById('user-result').innerHTML = 
+                    `<p class="error">Error: ${error.message}</p>`;
+            }
+        });
+        
+        document.getElementById('add-exercise-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const userId = document.getElementById('userId').value;
+            const description = document.getElementById('description').value;
+            const duration = parseInt(document.getElementById('duration').value);
+            const date = document.getElementById('date').value;
+            
+            const data = { description, duration };
+            if (date) data.date = date;
+            
+            try {
+                const response = await fetch(`/api/users/${userId}/exercises`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                const result = await response.json();
+                document.getElementById('exercise-result').innerHTML = 
+                    `<pre>${JSON.stringify(result, null, 2)}</pre>`;
+            } catch (error) {
+                document.getElementById('exercise-result').innerHTML = 
+                    `<p class="error">Error: ${error.message}</p>`;
+            }
+        });
+        
+        document.getElementById('get-log-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const userId = document.getElementById('logUserId').value;
+            const from = document.getElementById('fromDate').value;
+            const to = document.getElementById('toDate').value;
+            const limit = document.getElementById('limit').value;
+            
+            let url = `/api/users/${userId}/logs`;
+            const params = new URLSearchParams();
+            if (from) params.append('from', from);
+            if (to) params.append('to', to);
+            if (limit) params.append('limit', limit);
+            
+            if (params.toString()) {
+                url += `?${params.toString()}`;
+            }
+            
+            try {
+                const response = await fetch(url);
+                const result = await response.json();
+                document.getElementById('log-result').innerHTML = 
+                    `<pre>${JSON.stringify(result, null, 2)}</pre>`;
+            } catch (error) {
+                document.getElementById('log-result').innerHTML = 
+                    `<p class="error">Error: ${error.message}</p>`;
+            }
+        });
+    </script>
+</body>
+</html>
